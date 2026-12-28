@@ -2,7 +2,7 @@
   "receivers": [
     {
       "id": "b210-sb5",
-      "name": "SB5 B210",
+      "name": "B210",
       "input": {
         "sps": 8000000,
         "frequency": 2400000000,

@@ -8,7 +8,7 @@
   },
   "websdr": {
     "register_online": false,
-    "name": "SB5 B210",
+    "name": "B210",
     "antenna": "RX2",
     "grid_locator": "-",
     "hostname": "",

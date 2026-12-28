@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Lab: Nyquist formula - narrowband PSK/QAM transmitter for SB5.
+Lab: Nyquist formula - narrowband PSK/QAM transmitter for USRP radios.
 
 Modern port of GNU Radio's benchmark_tx.py to the UHD 4.x / GR 3.10 API used
 on the SB5 lab image. Transmits random PSK/QAM data with RRC pulse shaping.
@@ -31,7 +31,8 @@ def get_constellation(mod):
         c = digital.constellation_64qam()
     else:
         sys.exit("unsupported modulation: " + mod)
-    c.normalize(digital.constellation.POWER_NORMALIZATION)
+    if hasattr(c, "normalize"):  # missing in some GNU Radio 3.10 releases
+        c.normalize(digital.constellation.POWER_NORMALIZATION)
     return c
 
 
@@ -83,7 +84,9 @@ def main():
     modb = digital.generic_mod(
         constellation=const, differential=False, samples_per_symbol=sps,
         pre_diff_code=True, excess_bw=a.excess_bw, verbose=False, log=False)
-    amp = blocks.multiply_const_cc(a.tx_amplitude)
+    # same average power for every constellation, even without normalize()
+    rms = np.sqrt(np.mean(np.abs(const.points()) ** 2))
+    amp = blocks.multiply_const_cc(a.tx_amplitude / rms)
     usrp = uhd.usrp_sink(a.args, uhd.stream_args(cpu_format="fc32", channels=[0]))
     usrp.set_subdev_spec(a.subdev, 0)
     usrp.set_samp_rate(samp_rate)
