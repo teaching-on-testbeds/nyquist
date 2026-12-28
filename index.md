@@ -4,9 +4,30 @@ This experiment looks at the relationship between data transmission rate, bandwi
 
 We will send a known data sequence over a single narrowband carrier, receive it with a software defined radio, and look at a waterfall plot that shows us spectrum usage over time.
 
-It should take about 60-120 minutes to run this experiment, but you will need to have reserved that time in advance. This experiment uses wireless resources - either the sb5 sandbox at [COSMOS](http://cosmos-lab.org), or the sb7 sandbox at [COSMOS](http://cosmos-lab.org) - and you can only use wireless resources during a reservation.
+It should take about 60-120 minutes to run this experiment.
 
-To run this experiment, you will need a COSMOS account, and you will need to have joined a project. You should have already uploaded your SSH keys to your profile. (If you haven't used COSMOS before, you may want to first go through [Hello, COSMOS](https://ffund.github.io/hello-opencode/).) Finally, you must have reserved time on the sandbox, and you must run this experiment during your reserved time. 
+You can run this experiment on COSMOS or on POWDER. Refer to the testbed-specific prerequisites listed below.
+
+<div class="cosmos-specific">
+  <h4>COSMOS-specific instructions: Prerequisites</h4>
+<p>To run this experiment on <a href="http://cosmos-lab.org">COSMOS</a>, you will need a COSMOS account, and you will need to have joined a project. You should have already uploaded your SSH keys to your profile. (If you haven't used COSMOS before, you may want to first go through <a href="https://teaching-on-testbeds.github.io/hello-cosmos/">Hello, COSMOS</a>.)</p>
+  <p>This experiment uses either the sb5 sandbox or the sb7 sandbox. You must reserve time on one of these sandboxes in advance, and you must run this experiment during your reserved time.</p>
+</div>
+
+<div class="powder-specific">
+  <h4>POWDER-specific instructions: Prerequisites</h4>
+<p>To run this experiment on <a href="https://www.powderwireless.net/">POWDER</a>, you will need an account, you will need to have <a href="https://docs.powderwireless.net/users.html">joined a project</a>, and you will need to have uploaded your SSH key to your profile.</p>
+  <p>You should also reserve a pair of radios in advance, for the time when you plan to run this experiment. To make a reservation, log in to the POWDER portal, open the "Experiments" menu, and click on <a href="https://www.powderwireless.net/resgroup.php">"Reserve Resources"</a>. Then:</p>
+<ul>
+<li>Select your project.</li>
+<li>Under "Cluster(s)", select "Emulab" and the first radio in the pair: <code>nuc1</code> or <code>nuc3</code>.</li>
+<li>Click on the + to add another row, and select "Emulab" and the second radio in the same pair: <code>nuc2</code> if you chose <code>nuc1</code>, or <code>nuc4</code> if you chose <code>nuc3</code>.</li>
+<li>Leave the "Frequency Range(s)" section empty, since nothing is transmitted over the air.</li>
+<li>Set the start and end of your reservation, and write a short reason.</li>
+<li>Click "Check", and if the radios are available at that time, submit your request.</li>
+</ul>
+<br>
+</div>
 
 - Skip to [Results](#results)
 - Skip to [Run my experiment](#run-my-experiment)
@@ -59,103 +80,138 @@ Finally, on changing the constellation size to 4 points (squaring the number of 
 
 ## Run my experiment
 
-To run this experiment, you need a reservation on a sandbox at COSMOS. You will have to make your reservation in advance. This experiment works on either the sb5 sandbox (USB USRP B210) or the sb7 sandbox (Ethernet USRP N210 with SBX daughterboards); the instructions below give both where they differ.
+The [Nyquist lab repository](https://github.com/teaching-on-testbeds/nyquist) contains the NovaSDR configuration files and transmitter script.
+
+To run this experiment, you will need two software-defined radios: a transmitter and a receiver. Follow the instructions for the testbed that you are using.
 
 ### Set up testbed
 
-At your reserved time, open a terminal and log in to the console of the testbed that you have reserved:
-
-If you are using sb5, run
-
-```
-# runs on your workstation
+<div class="cosmos-specific">
+  <h4>COSMOS-specific instructions: Set up resources (sb5)</h4>
+<p>The sb5 sandbox has USB USRP B210 radios. We will use <code>node1-1</code> as the receiver node and <code>node1-2</code> as the transmitter node.</p>
+  <p>At your reserved time, open a terminal and log in to the console of the testbed:</p>
+<pre><code># runs on your workstation
 ssh YOUR_USERNAME@sb5.cosmos-lab.org
-```
-
-If you are using sb7, run
-
-```
-# runs on your workstation
-ssh YOUR_USERNAME@sb7.cosmos-lab.org
-```
-
-Then, you must load a disk image onto the testbed nodes. From the testbed console, run:
-
-```
-# runs on the sb5 or sb7 console
+</code></pre>
+<br>
+  <p>Then, you must load a disk image onto the testbed nodes. From the testbed console, run:</p>
+<pre><code># runs on the sb5 console
 omf tell offs -t node1-1,node1-2
 omf load -i baseline-sdr.ndz -t node1-1,node1-2
-```
-
-This disk image has the [GNU Radio](http://gnuradio.org/) software suite, the USRP/UHD drivers, and the SoapySDR abstraction layer (including the SoapySDR UHD support module) pre-installed.
-
-This process can take 5-10 minutes. Don't interrupt it in middle - you'll just have to start again, and it will only take longer.
-
-If it's been successful, then once the process finishes running completely you should see output similar to:
-
-```
- -----------------------------
+</code></pre>
+<br>
+  <p>This disk image has the <a href="http://gnuradio.org/">GNU Radio</a> software suite, the USRP/UHD drivers, and the SoapySDR abstraction layer (including the SoapySDR UHD support module) pre-installed.</p>
+  <p>This process can take 5-10 minutes. Don't interrupt it in middle - you'll just have to start again, and it will only take longer.</p>
+  <p>If it's been successful, then once the process finishes running completely you should see output similar to:</p>
+<pre> -----------------------------
  Imaging Process Done
  2 nodes successfully imaged - Topology saved in '/tmp/omf-load-XXXX-topo-success.rb'
- -----------------------------
-```
-
-Sometimes, transient errors can cause the process to fail - if you haven't successfully imaged 2 nodes, wait a few minutes and try again.
-
-Then, turn on your nodes with the following command:
-
-```
-# runs on the sb5 or sb7 console
+ -----------------------------</pre>
+<br>
+  <p>Sometimes, transient errors can cause the process to fail - if you haven't successfully imaged 2 nodes, wait a few minutes and try again.</p>
+  <p>Then, turn on your nodes with the following command:</p>
+<pre><code># runs on the sb5 console
 omf tell on -t node1-1,node1-2
-```
+</code></pre>
+<br>
+  <p>Wait a few minutes for your testbed nodes to turn on. Then, log in to the receiver node:</p>
+<pre><code># runs on the sb5 console
+ssh root@node1-1
+</code></pre>
+<br>
+</div>
 
-Wait a few minutes for your testbed nodes to turn on, then continue with the experiment.
+<div class="cosmos-specific">
+  <h4>COSMOS-specific instructions: Set up resources (sb7)</h4>
+<p>The sb7 sandbox has Ethernet USRP N210 radios with SBX daughterboards. We will use <code>node1-1</code> as the receiver node and <code>node1-2</code> as the transmitter node.</p>
+  <p>At your reserved time, open a terminal and log in to the console of the testbed:</p>
+<pre><code># runs on your workstation
+ssh YOUR_USERNAME@sb7.cosmos-lab.org
+</code></pre>
+<br>
+  <p>Then, you must load a disk image onto the testbed nodes. From the testbed console, run:</p>
+<pre><code># runs on the sb7 console
+omf tell offs -t node1-1,node1-2
+omf load -i baseline-sdr.ndz -t node1-1,node1-2
+</code></pre>
+<br>
+  <p>This disk image has the <a href="http://gnuradio.org/">GNU Radio</a> software suite, the USRP/UHD drivers, and the SoapySDR abstraction layer (including the SoapySDR UHD support module) pre-installed.</p>
+  <p>This process can take 5-10 minutes. Don't interrupt it in middle - you'll just have to start again, and it will only take longer.</p>
+  <p>If it's been successful, then once the process finishes running completely you should see output similar to:</p>
+<pre> -----------------------------
+ Imaging Process Done
+ 2 nodes successfully imaged - Topology saved in '/tmp/omf-load-XXXX-topo-success.rb'
+ -----------------------------</pre>
+<br>
+  <p>Sometimes, transient errors can cause the process to fail - if you haven't successfully imaged 2 nodes, wait a few minutes and try again.</p>
+  <p>Then, turn on your nodes with the following command:</p>
+<pre><code># runs on the sb7 console
+omf tell on -t node1-1,node1-2
+</code></pre>
+<br>
+  <p>Wait a few minutes for your testbed nodes to turn on. Then, log in to the receiver node:</p>
+<pre><code># runs on the sb7 console
+ssh root@node1-1
+</code></pre>
+<br>
+  <p>On sb7, the radio is attached over a network. Assign the receiver interface its IP address now. You will configure the transmitter interface when you log in to that node.</p>
+<pre><code># runs on node1-1
+ip addr add 192.168.10.1/24 dev enp4s0
+</code></pre>
+<br>
+  <p>(If the address is already set, the command will report that it already exists, which is fine.)</p>
+</div>
+
+<div class="powder-specific">
+  <h4>POWDER-specific instructions: Set up resources</h4>
+<p>On POWDER, we will use two USRP B210 radios that are connected to each other by cable, so nothing is transmitted over the air.</p>
+  <p>Open this profile page, and click "Next":</p>
+  <p><a href="https://www.powderwireless.net/p/nyunetworks/two-b210-cable">https://www.powderwireless.net/p/nyunetworks/two-b210-cable</a></p>
+<p>There are two pairs of radios, and you can use either one. Choose the pair that you reserved:</p>
+<ul>
+<li><b>nuc1 (rx) and nuc2 (tx)</b>: <code>nuc1</code> is the receiver and <code>nuc2</code> is the transmitter</li>
+<li><b>nuc3 (rx) and nuc4 (tx)</b>: <code>nuc3</code> is the receiver and <code>nuc4</code> is the transmitter</li>
+</ul>
+<br>
+  <p>At your reserved time, click "Next", select your project, and finish starting the experiment.</p>
+  <p>Wait until the experiment is ready. Then, click on "List View" to get the SSH login details for the two nodes. For both pairs, the receiver node is listed as <code>rx</code> and the transmitter node is listed as <code>tx</code>, and the rest of the instructions are the same.</p>
+  <p>Log in to the receiver node, <code>rx</code>. Then, switch to the root user:</p>
+<pre><code># runs on the receiver node
+sudo -i
+</code></pre>
+<br>
+  <p>and install one more package that is needed to use this radio:</p>
+<pre><code># runs on the receiver node
+apt-get update
+apt-get install -y soapysdr-module-uhd
+</code></pre>
+<br>
+</div>
 
 ### Install NovaSDR (spectrum analyzer) on the receiver
 
-NovaSDR is a web-based SDR receiver application (spectrum + waterfall in your browser). 
-
-On the console, log in to the receiver node (we will use `node1-1` as the receiver):
-
-```
-# runs on the sb5 or sb7 console
-ssh root@node1-1
-```
-
-If you are using sb7, the radio is attached over a network. In that case, you must assign the interface IP now (on each node, after you log in to it):
-
-```
-# runs on node1-1 and, on sb7, node1-2
-ip addr add 192.168.10.1/24 dev enp4s0
-```
-
-```
-# on sb7 console
-ssh root@node1-2
-ip addr add 192.168.10.1/24 dev enp4s0
-```
-
-(If the address is already set, the command will report that it already exists, which is fine.)
+NovaSDR is a web-based SDR receiver application (spectrum + waterfall in your browser).
 
 On the receiver node, get the experiment repository (it contains the NovaSDR configuration files in `conf/`):
 
 ```
-# runs on node1-1
+# runs on the receiver node
 git clone https://github.com/teaching-on-testbeds/nyquist.git
 ```
 
 Then install the system libraries that NovaSDR needs (SoapySDR, opus for compressed audio streams, and clFFT, which the prebuilt release links against):
 
 ```
-# runs on node1-1
+# runs on the receiver node
 apt-get update
-apt-get install -y libsoapysdr0.8 soapysdr-tools libopus0 libclfft-dev
+apt-get install -y libsoapysdr0.8 soapysdr-tools \
+  libopus0 libclfft-dev
 ```
 
 Download and unpack the NovaSDR release:
 
 ```
-# runs on node1-1
+# runs on the receiver node
 cd /root
 curl -fsSL -o novasdr.tar.gz \
   https://github.com/phasor-labs/NovaSDR/releases/download/0.3.7/novasdr-0.3.7-linux-x86_64.tar.gz
@@ -166,124 +222,163 @@ cd /root/novasdr-0.3.7-linux-x86_64
 Check that the radio is visible to SoapySDR:
 
 ```
-# runs on node1-1
+# runs on the receiver node
 SoapySDRUtil --find
 ```
 
-If you are using sb5, you should see a line like `driver = uhd  label = B210 30D3F15` (in addition to the audio device). If you are using sb7, you should see a line like `driver = uhd  label = N210...` or `label = F...`.
+You should see a line like `driver = uhd` with a label that starts with `B210` (on sb5 and POWDER) or with `N210` or `F` (on sb7). You may also see some messages about audio devices, which you can ignore.
 
-Copy the configuration file into the NovaSDR directory.
-
-If you are using sb5, run
+Copy the configuration file into the NovaSDR directory, and start the server. (If you are using sb7 on COSMOS, or `nuc3` and `nuc4` on POWDER, use the commands in the boxes below instead.)
 
 ```
-# runs on node1-1
-cp /root/nyquist/conf/config.json /root/nyquist/conf/receivers.json /root/novasdr-0.3.7-linux-x86_64/config/
-```
-
-If you are using sb7, run
-
-```
-# runs on node1-1
-cp /root/nyquist/conf/config-n210.json /root/nyquist/conf/receivers-n210.json /root/novasdr-0.3.7-linux-x86_64/config/
-```
-
-Then start the server:
-
-If you are using sb5, run
-```
-# runs on node1-1
+# runs on the receiver node
+cp \
+  /root/nyquist/conf/config.json \
+  /root/nyquist/conf/receivers.json \
+  /root/novasdr-0.3.7-linux-x86_64/config/
 cd /root/novasdr-0.3.7-linux-x86_64
 ./novasdr-server -c config/config.json -r config/receivers.json
 ```
 
-If you are using sb7, run
-```
-# runs on node1-1
+<div class="cosmos-specific">
+  <h4>COSMOS-specific instructions: Start NovaSDR on sb7</h4>
+<p>If you are using sb7, run these commands instead:</p>
+<pre><code># runs on the receiver node
+cp \
+  /root/nyquist/conf/config-n210.json \
+  /root/nyquist/conf/receivers-n210.json \
+  /root/novasdr-0.3.7-linux-x86_64/config/
 cd /root/novasdr-0.3.7-linux-x86_64
-./novasdr-server -c config/config-n210.json -r config/receivers-n210.json
-```
+./novasdr-server -c config/config-n210.json \
+  -r config/receivers-n210.json
+</code></pre>
+<br>
+</div>
+
+<div class="powder-specific">
+  <h4>POWDER-specific instructions: Start NovaSDR on nuc3</h4>
+<p>The two pairs of radios on POWDER are not completely isolated from one another. If another group is using <code>nuc1</code> and <code>nuc2</code>, you could see their signal. To avoid this, on <code>nuc3</code> and <code>nuc4</code> we will use 2420 MHz instead of 2400 MHz:</p>
+<pre><code># runs on the receiver node
+cp \
+  /root/nyquist/conf/config.json \
+  /root/nyquist/conf/receivers.json \
+  /root/novasdr-0.3.7-linux-x86_64/config/
+cd /root/novasdr-0.3.7-linux-x86_64
+sed -i "s/2400000000/2420000000/" config/receivers.json
+./novasdr-server -c config/config.json -r config/receivers.json
+</code></pre>
+<br>
+</div>
 
 Keep this terminal open, so that `novasdr` stays running.
 
-The configuration is for a radio tuned to 2.4 GHz at 8 MS/s. This sample rate gives a ±4 MHz view of the spectrum, which is wide enough to see the occupied bandwidth of all the transmissions in this lab (up to about 2 MHz). The sb5 config uses a receive gain of 40 dB and the sb7 config uses 30 dB (the N210 SBX receive gain range is 0-31.5 dB).
+The configuration is for a radio tuned to 2.4 GHz at 8 MS/s. This sample rate gives a ±4 MHz view of the spectrum, which is wide enough to see the occupied bandwidth of all the transmissions in this lab (up to about 2 MHz). The B210 config uses a receive gain of 40 dB and the sb7 config uses 30 dB (the N210 SBX receive gain range is 0-31.5 dB).
 
 ### Prepare your browser
 
-On your laptop, open a new terminal and set up an SSH tunnel from your laptop to the receiver node's NovaSDR port, going through the console:
+On your laptop, open a new terminal and set up an SSH tunnel from your laptop to the receiver node's NovaSDR port.
 
-If you are using sb5, run
+<div class="cosmos-specific">
+  <h4>COSMOS-specific instructions: Set up a tunnel</h4>
+<p>If you are using sb5, run</p>
+<pre><code># runs on your workstation
+ssh -L 9002:127.0.0.1:9002 \
+  -J YOUR_USERNAME@sb5.cosmos-lab.org \
+  root@node1-1
+</code></pre>
+<br>
+  <p>If you are using sb7, run</p>
+<pre><code># runs on your workstation
+ssh -L 9002:127.0.0.1:9002 \
+  -J YOUR_USERNAME@sb7.cosmos-lab.org \
+  root@node1-1
+</code></pre>
+<br>
+</div>
 
-```
-# runs on your workstation
-ssh -L 9002:127.0.0.1:9002 -J YOUR_USERNAME@sb5.cosmos-lab.org root@node1-1
-```
-
-If you are using sb7, run
-
-```
-# runs on your workstation
-ssh -L 9002:127.0.0.1:9002 -J YOUR_USERNAME@sb7.cosmos-lab.org root@node1-1
-```
+<div class="powder-specific">
+  <h4>POWDER-specific instructions: Set up a tunnel</h4>
+<p>Find the SSH command for the <code>rx</code> node in the "List View", which looks like <code>ssh USERNAME@HOSTNAME</code>. Then, run the following command, using the username and hostname from the portal in place of <code>USERNAME</code> and <code>HOSTNAME</code>:</p>
+<pre><code># runs on your workstation
+ssh -L 9002:127.0.0.1:9002 USERNAME@HOSTNAME
+</code></pre>
+<br>
+</div>
 
 Keep that terminal open. Then open your browser at:
 
-```
-http://localhost:9002/
-```
+<pre>http://localhost:9002/</pre>
 
-You should see the NovaSDR waterfall (on "SB5 B210" on sb5, or "SB7 N210" on sb7), although there is no current transmission. You may adjust the min/max setting and colormap of the waterfall display to your preference.
+You should see the NovaSDR waterfall, although there is no current transmission. You may adjust the min/max setting and colormap of the waterfall display to your preference.
 
 ### Prepare your transmitter
 
-In a third terminal, log in to the node that will act as transmitter (we will use `node1-2`):
+In a third terminal, log in to the node that will act as transmitter.
 
-If you are using sb5, run
-
-```
-# runs on your workstation
+<div class="cosmos-specific">
+  <h4>COSMOS-specific instructions: Log in to the transmitter</h4>
+<p>If you are using sb5, run</p>
+<pre><code># runs on your workstation
 ssh -J YOUR_USERNAME@sb5.cosmos-lab.org root@node1-2
-```
-
-If you are using sb7, run
-
-```
-# runs on your workstation
+</code></pre>
+<br>
+  <p>If you are using sb7, run</p>
+<pre><code># runs on your workstation
 ssh -J YOUR_USERNAME@sb7.cosmos-lab.org root@node1-2
-```
-
-and on sb7, you must also configure the network interface for the radio:
-
-```
-# runs on node1-2
+</code></pre>
+<br>
+  <p>and on sb7, you must also configure the network interface for the radio:</p>
+<pre><code># runs on node1-2
 ip addr add 192.168.10.1/24 dev enp4s0
-```
+</code></pre>
+<br>
+</div>
+
+<div class="powder-specific">
+  <h4>POWDER-specific instructions: Log in to the transmitter</h4>
+<p>Use the SSH command for the <code>tx</code> node in the "List View". After you log in, switch to the root user:</p>
+<pre><code># runs on the transmitter node
+sudo -i
+</code></pre>
+<br>
+  <p>The cable between the two radios is connected through an attenuator, a device that makes the signal weaker. Run this command to set how much weaker (you can paste it all at once):</p>
+<pre><code># runs on the transmitter node
+for i in $(/usr/local/etc/emulab/tmcc attenuatorlist | cut -d: -f1 | tr ',' ' '); do
+  /usr/local/etc/emulab/tmcc attenuator $i 15
+done
+</code></pre>
+<br>
+  <p>If you are using <code>nuc3</code> and <code>nuc4</code>, use <code>-f 2420e6</code> instead of <code>-f 2400e6</code> in every transmit command in this experiment.</p>
+</div>
 
 On the transmitter node, get the lab repository (it contains the transmitter, `src/narrowband_tx.py`):
 
 ```
-# runs on node1-2
+# runs on the transmitter node
 git clone https://github.com/teaching-on-testbeds/nyquist.git
 ```
 
 Then, to generate a PSK signal, run:
 
-If you are using sb5, run
-
 ```
-# runs on node1-2
-time python3 /root/nyquist/src/narrowband_tx.py -f 2400e6 -r 0.5e6 -M 5 -p 2 --excess-bw=0.05
-```
-
-If you are using sb7, run
-
-```
-# runs on node1-2
-time python3 /root/nyquist/src/narrowband_tx.py -f 2400e6 -r 0.5e6 -M 5 -p 2 \
-  --excess-bw=0.05 --args addr=192.168.10.2 --subdev A:0 --tx-gain 20
+# runs on the transmitter node
+time python3 /root/nyquist/src/narrowband_tx.py \
+  -f 2400e6 -r 0.5e6 -M 5 -p 2 --excess-bw=0.05
 ```
 
-where in either case
+<div class="cosmos-specific">
+  <h4>COSMOS-specific instructions: Transmit on sb7</h4>
+<p>If you are using sb7, add <code>--args addr=192.168.10.2 --subdev A:0 --tx-gain 20</code> to the end of this command, and to the end of every transmit command in the rest of this experiment. For example:</p>
+<pre><code># runs on the transmitter node
+time python3 /root/nyquist/src/narrowband_tx.py \
+  -f 2400e6 -r 0.5e6 -M 5 -p 2 \
+  --excess-bw=0.05 --args addr=192.168.10.2 --subdev A:0 \
+  --tx-gain 20
+</code></pre>
+<br>
+</div>
+
+where
 
 - `-f` is used to set the frequency at which to transmit,
 - `-r` specifies the bitrate at which to transmit, in bits per second,
@@ -295,47 +390,26 @@ Later in this experiment, we will modify the values of the `-r` and `-p` argumen
 
 When we run this, we see that about 0.5 MHz of bandwidth is used, and the total transmission takes a little over 80 seconds. To get the time to deliver the data, look at the last line that the transmitter prints, `transmitted 5.0 MB ... in ... s`:
 
-```
-TX BPSK at 0.500 Mbps  sym_rate=500000  sample_rate=2000000  sps=4  excess_bw=0.05
-transmitted 5.0 MB (40000000 bits) in 80.00 s
-```
+<pre>TX BPSK at 0.500 Mbps  sym_rate=500000  sample_rate=2000000  sps=4  excess_bw=0.05
+transmitted 5.0 MB (40000000 bits) in 80.00 s</pre>
 
 (The "real" time that `time` prints after that is a few seconds longer, because it also includes the time it takes to start up the radio before any data is sent. The first time you run the transmitter after the node boots, this startup can take about 10 seconds.)
 
 However, if we change the bitrate to 2 Mbps, 2 MHz of bandwidth is used and the transmission takes about 20 seconds:
 
-If you are using sb5, run
-
 ```
-# runs on node1-2
-time python3 /root/nyquist/src/narrowband_tx.py -f 2400e6 -r 2e6 -M 5 -p 2 --excess-bw=0.05
-```
-
-If you are using sb7, run
-
-```
-# runs on node1-2
-time python3 /root/nyquist/src/narrowband_tx.py -f 2400e6 -r 2e6 -M 5 -p 2 \
-  --excess-bw=0.05 --args addr=192.168.10.2 --subdev A:0 --tx-gain 20
+# runs on the transmitter node
+time python3 /root/nyquist/src/narrowband_tx.py \
+  -f 2400e6 -r 2e6 -M 5 -p 2 --excess-bw=0.05
 ```
 
 Finally, changing the constellation size to 4 points, the transmission still takes about 20 seconds, but uses only half the bandwidth, 1 MHz, when transmitting at 2 Mbps:
 
-If you are using sb5, run
-
 ```
-# runs on node1-2
-time python3 /root/nyquist/src/narrowband_tx.py -f 2400e6 -r 2e6 -M 5 -p 4 --excess-bw=0.05
+# runs on the transmitter node
+time python3 /root/nyquist/src/narrowband_tx.py \
+  -f 2400e6 -r 2e6 -M 5 -p 4 --excess-bw=0.05
 ```
-
-If you are using sb7, run
-
-```
-# runs on node1-2
-time python3 /root/nyquist/src/narrowband_tx.py -f 2400e6 -r 2e6 -M 5 -p 4 \
-  --excess-bw=0.05 --args addr=192.168.10.2 --subdev A:0 --tx-gain 20
-```
-
 
 ### Varying bitrate and modulation
 
@@ -388,14 +462,16 @@ If you aren't able to see the transmission in the NovaSDR window, you may have t
 time python3 /root/nyquist/src/narrowband_tx.py -f 2400e6 -r 0.5e6 -M 5 -p 2 --excess-bw=0.05 --tx-amplitude=0.8
 ```
 
-You can also raise the TX gain with `--tx-gain 89` on sb5 (`--tx-gain` up to 31.5 dB on sb7, e.g. `--tx-gain 25`).
+You can also raise the TX gain on sb7, up to 31.5 dB, e.g. `--tx-gain 25`. On the B210, the TX gain is already at its maximum, 89 dB.
+
+On POWDER, you can also use a smaller attenuation value than 15.
 
 ### Testbed hardware variants
 
 The configuration files and the transmit commands differ slightly by
 sandbox because the USRP model and its gain range differ.
 
-**SB5 (B210):** `conf/config.json` + `conf/receivers.json` (gain 40 dB);
+**B210 (sb5 and POWDER):** `conf/config.json` + `conf/receivers.json` (gain 40 dB);
 device is `type=b200`, subdevice `A:A`, TX gain up to 89 dB (default 89).
 
 **SB7 (N210 with SBX daughterboard):** `conf/config-n210.json` +
